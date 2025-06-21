@@ -453,8 +453,9 @@ void mt7603_mac_sta_poll(struct mt7603_dev *dev)
 
 			if (!txtime)
 				continue;
-
+			#if LINUX_VERSION_CODE > KERNEL_VERSION(4, 19, 87)
 			ieee80211_sta_register_airtime(sta, tid, txtime, 0);
+			#endif
 		}
 	}
 
@@ -907,7 +908,7 @@ mt7603_mac_write_txwi(struct mt7603_dev *dev, __le32 *txwi,
 		      struct mt76_wcid *wcid, struct ieee80211_sta *sta,
 		      int pid, struct ieee80211_key_conf *key)
 {
-	struct ieee80211_tx_info *info = IEEE80211_SKB_CB(skb);
+	struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(skb);
 	struct ieee80211_tx_rate *rate = &info->control.rates[0];
 	struct ieee80211_hdr *hdr = (struct ieee80211_hdr *)skb->data;
 	struct ieee80211_bar *bar = (struct ieee80211_bar *)skb->data;
@@ -1038,7 +1039,7 @@ int mt7603_tx_prepare_skb(struct mt76_dev *mdev, void *txwi_ptr,
 {
 	struct mt7603_dev *dev = container_of(mdev, struct mt7603_dev, mt76);
 	struct mt7603_sta *msta = container_of(wcid, struct mt7603_sta, wcid);
-	struct ieee80211_tx_info *info = IEEE80211_SKB_CB(tx_info->skb);
+	struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(tx_info->skb);
 	struct ieee80211_key_conf *key = info->control.hw_key;
 	int pid;
 
@@ -1074,7 +1075,7 @@ int mt7603_tx_prepare_skb(struct mt76_dev *mdev, void *txwi_ptr,
 
 static bool
 mt7603_fill_txs(struct mt7603_dev *dev, struct mt7603_sta *sta,
-		struct ieee80211_tx_info *info, __le32 *txs_data)
+		struct ieee80211_tx_info  *info, __le32 *txs_data)
 {
 	struct ieee80211_supported_band *sband;
 	struct mt7603_rate_set *rs;
@@ -1223,7 +1224,7 @@ mt7603_mac_add_txs_skb(struct mt7603_dev *dev, struct mt7603_sta *sta, int pid,
 	mt76_tx_status_lock(mdev, &list);
 	skb = mt76_tx_status_skb_get(mdev, &sta->wcid, pid, &list);
 	if (skb) {
-		struct ieee80211_tx_info *info = IEEE80211_SKB_CB(skb);
+		struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(skb);
 
 		if (!mt7603_fill_txs(dev, sta, info, txs_data)) {
 			info->status.rates[0].count = 0;
@@ -1239,7 +1240,7 @@ mt7603_mac_add_txs_skb(struct mt7603_dev *dev, struct mt7603_sta *sta, int pid,
 
 void mt7603_mac_add_txs(struct mt7603_dev *dev, void *data)
 {
-	struct ieee80211_tx_info info = {};
+	struct ieee80211_tx_info  info = {};
 	struct ieee80211_sta *sta = NULL;
 	struct mt7603_sta *msta = NULL;
 	struct mt76_wcid *wcid;

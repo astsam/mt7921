@@ -353,6 +353,7 @@ mt76_dma_tx_queue_skb(struct mt76_dev *dev, struct mt76_queue *q,
 	struct ieee80211_tx_status status = {
 		.sta = sta,
 	};
+
 	struct mt76_tx_info tx_info = {
 		.skb = skb,
 	};

@@ -153,7 +153,7 @@ mt76x02_add_buffered_bc(void *priv, u8 *mac, struct ieee80211_vif *vif)
 	struct beacon_bc_data *data = priv;
 	struct mt76x02_dev *dev = data->dev;
 	struct mt76x02_vif *mvif = (struct mt76x02_vif *)vif->drv_priv;
-	struct ieee80211_tx_info *info;
+	struct ieee80211_tx_info  *info;
 	struct sk_buff *skb;
 
 	if (!(dev->mt76.beacon_mask & BIT(mvif->idx)))
@@ -180,7 +180,7 @@ mt76x02_enqueue_buffered_bc(struct mt76x02_dev *dev,
 
 	data->dev = dev;
 	__skb_queue_head_init(&data->q);
-
+	
 	do {
 		nframes = skb_queue_len(&data->q);
 		ieee80211_iterate_active_interfaces_atomic(mt76_hw(dev),

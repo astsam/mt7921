@@ -225,7 +225,7 @@ static void
 mt7615_tm_set_tx_frames(struct mt7615_phy *phy, bool en)
 {
 	struct mt7615_dev *dev = phy->dev;
-	struct ieee80211_tx_info *info;
+	struct ieee80211_tx_info  *info;
 	struct sk_buff *skb = phy->mt76->test.tx_skb;
 
 	mt7615_mcu_set_chan_info(phy, MCU_EXT_CMD(SET_RX_PATH));

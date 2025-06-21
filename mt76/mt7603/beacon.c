@@ -47,7 +47,7 @@ mt7603_add_buffered_bc(void *priv, u8 *mac, struct ieee80211_vif *vif)
 	struct beacon_bc_data *data = priv;
 	struct mt7603_dev *dev = data->dev;
 	struct mt7603_vif *mvif = (struct mt7603_vif *)vif->drv_priv;
-	struct ieee80211_tx_info *info;
+	struct ieee80211_tx_info  *info;
 	struct sk_buff *skb;
 
 	if (!(dev->mt76.beacon_mask & BIT(mvif->idx)))
@@ -99,6 +99,7 @@ void mt7603_pre_tbtt_tasklet(struct tasklet_struct *t)
 		goto out;
 
 	q = dev->mphy.q_tx[MT_TXQ_CAB];
+
 	do {
 		nframes = skb_queue_len(&data.q);
 		ieee80211_iterate_active_interfaces_atomic(mt76_hw(dev),
@@ -119,7 +120,7 @@ void mt7603_pre_tbtt_tasklet(struct tasklet_struct *t)
 
 	spin_lock_bh(&q->lock);
 	while ((skb = __skb_dequeue(&data.q)) != NULL) {
-		struct ieee80211_tx_info *info = IEEE80211_SKB_CB(skb);
+		struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(skb);
 		struct ieee80211_vif *vif = info->control.vif;
 		struct mt7603_vif *mvif = (struct mt7603_vif *)vif->drv_priv;
 

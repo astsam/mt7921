@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: ISC
 /* Copyright (C) 2020 Felix Fietkau <nbd@nbd.name> */
 #include "mt76.h"
+#include "mt76_connac_mcu.h"
 
 const struct nla_policy mt76_tm_policy[NUM_MT76_TM_ATTRS] = {
 	[MT76_TM_ATTR_RESET] = { .type = NLA_FLAG },
@@ -103,7 +104,7 @@ int mt76_testmode_alloc_skb(struct mt76_phy *phy, u32 len)
 	struct mt76_testmode_data *td = &phy->test;
 	bool ext_phy = phy != &phy->dev->phy;
 	struct sk_buff **frag_tail, *head;
-	struct ieee80211_tx_info *info;
+	struct ieee80211_tx_info  *info;
 	struct ieee80211_hdr *hdr;
 	u32 max_len, head_len;
 	int nfrags, i;
@@ -176,7 +177,7 @@ static int
 mt76_testmode_tx_init(struct mt76_phy *phy)
 {
 	struct mt76_testmode_data *td = &phy->test;
-	struct ieee80211_tx_info *info;
+	struct ieee80211_tx_info  *info;
 	struct ieee80211_tx_rate *rate;
 	u8 max_nss = hweight8(phy->antenna_mask);
 	int ret;

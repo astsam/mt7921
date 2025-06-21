@@ -721,7 +721,7 @@ int mt7615_mac_write_txwi(struct mt7615_dev *dev, __le32 *txwi,
 {
 	struct ieee80211_hdr *hdr = (struct ieee80211_hdr *)skb->data;
 	u8 fc_type, fc_stype, p_fmt, q_idx, omac_idx = 0, wmm_idx = 0;
-	struct ieee80211_tx_info *info = IEEE80211_SKB_CB(skb);
+	struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(skb);
 	struct ieee80211_tx_rate *rate = &info->control.rates[0];
 	bool ext_phy = info->hw_queue & MT_TX_HW_QUEUE_EXT_PHY;
 	bool multicast = is_multicast_ether_addr(hdr->addr1);
@@ -1000,13 +1000,17 @@ void mt7615_mac_sta_poll(struct mt7615_dev *dev)
 		for (i = 0; i < 4; i++) {
 			u32 tx_cur = tx_time[i];
 			u32 rx_cur = rx_time[hw_queue_map[i]];
+			#if LINUX_VERSION_CODE > KERNEL_VERSION(4, 19, 87)
 			u8 tid = ac_to_tid[i];
+			#endif
 
 			if (!tx_cur && !rx_cur)
 				continue;
 
+			#if LINUX_VERSION_CODE > KERNEL_VERSION(4, 19, 87)
 			ieee80211_sta_register_airtime(sta, tid, tx_cur,
 						       rx_cur);
+			#endif
 		}
 	}
 }
@@ -1377,7 +1381,7 @@ int mt7615_mac_wtbl_set_key(struct mt7615_dev *dev,
 }
 
 static bool mt7615_fill_txs(struct mt7615_dev *dev, struct mt7615_sta *sta,
-			    struct ieee80211_tx_info *info, __le32 *txs_data)
+			    struct ieee80211_tx_info  *info, __le32 *txs_data)
 {
 	struct ieee80211_supported_band *sband;
 	struct mt7615_rate_set *rs;
@@ -1536,7 +1540,7 @@ static bool mt7615_mac_add_txs_skb(struct mt7615_dev *dev,
 	mt76_tx_status_lock(mdev, &list);
 	skb = mt76_tx_status_skb_get(mdev, &sta->wcid, pid, &list);
 	if (skb) {
-		struct ieee80211_tx_info *info = IEEE80211_SKB_CB(skb);
+		struct ieee80211_tx_info  *info = IEEE80211_SKB_CB(skb);
 
 		if (!mt7615_fill_txs(dev, sta, info, txs_data)) {
 			info->status.rates[0].count = 0;
@@ -1552,7 +1556,7 @@ static bool mt7615_mac_add_txs_skb(struct mt7615_dev *dev,
 
 static void mt7615_mac_add_txs(struct mt7615_dev *dev, void *data)
 {
-	struct ieee80211_tx_info info = {};
+	struct ieee80211_tx_info  info = {};
 	struct ieee80211_sta *sta = NULL;
 	struct mt7615_sta *msta = NULL;
 	struct mt76_wcid *wcid;
